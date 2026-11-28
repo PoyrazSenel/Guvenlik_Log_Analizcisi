@@ -27,6 +27,8 @@ def dosya_sec():
     basarili = 0
     basarisiz = 0
     hatali = 0
+    kullanici_hatalari = {}
+    ip_hatalari = {}
 
     for kayit in kayitlar:
         alanlar=kayit.split()
@@ -36,14 +38,30 @@ def dosya_sec():
             basarili += 1
         elif alanlar[-1] == "BAŞARISIZ":
             basarisiz += 1
+
+            kullanici = alanlar[2]
+            ip = alanlar[3]
+            kullanici_hatalari[kullanici] = kullanici_hatalari.get(kullanici, 0) + 1
+            ip_hatalari[ip] = ip_hatalari.get(ip, 0) + 1
         else:
             hatali += 1
+        ortalama=((basarisiz+hatali)/len(kayitlar))*100
         
         onizleme.config(text=(
         f"İlk kayıt: {kayitlar[0]}\n"
         f"Toplam kayıt: {len(kayitlar)}\n"
-        f"Başarılı: {basarili} | Başarısız: {basarisiz} | Hatalı: {hatali}"
+        f"Başarılı: {basarili} | Başarısız: {basarisiz} | Hatalı: {hatali}| Başarısız Giriş Oranı:{round(ortalama,2)}"
         ))
+    metin="Kullanıcıların Bazlı Başarısız Girişler\n"
+
+    for kullanici, sayi in kullanici_hatalari.items():
+        metin += f"\nKullanıcı {kullanici}: {sayi} başarısız giriş"
+
+    metin+="\n\nIP Bazlı Başarısız Girişler\n"
+    
+    for ip, sayi in ip_hatalari.items():
+        metin += f"\nIP {ip}: {sayi} başarısız giriş"
+    sonuc_etiketi.config(text=f"{metin}\n")
     
 
 
@@ -54,6 +72,8 @@ pencere.title("Güvenlik Log Analizcisi")
 
 onizleme = tk.Label(pencere, text="Henüz dosya seçilmedi.")
 onizleme.pack()
+sonuc_etiketi = tk.Label(pencere, text="", justify="left")
+sonuc_etiketi.pack()
 
 dosya_butonu = tk.Button(pencere, text="Dosya seç",command=dosya_sec)
 #Açılan pencerinin içinde dosya butonu adında bir button oluşturuyor üstünde de Dosya Seç Yazıyor
