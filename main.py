@@ -9,18 +9,22 @@ from pathlib import Path
 LOG_SUTUNLARI = ["tarih", "saat", "kullanıcı", "IP", "sonuç"]
 
 def dosya_sec():
-    dosya_yolu = filedialog.askopenfilename()
+    dosya_yolu = filedialog.askopenfilename(filetypes=[("Metin dosyaları", "*.txt")])
     #Kullanıcıya giriş dosyasını seçtiriyoruz seçim penceresini açıp yolu veren kod bu
     if not dosya_yolu:
         return
-    kayitlar = []
-    with open(dosya_yolu, "r", encoding="utf-8") as dosya:
+    
+    def kayitlari_oku(dosya_yolu):
+        kayitlar = []
+        with open(dosya_yolu, "r", encoding="utf-8") as dosya:
             for satir in dosya:
                 satir = satir.strip()
                 if satir:
                     kayitlar.append(satir)
+        return kayitlar
 
-  
+
+    kayitlar=kayitlari_oku(dosya_yolu)
 
     if not kayitlar:
         onizleme.config(text=f"Dosyada Kayıt Yok...")
@@ -42,11 +46,15 @@ def dosya_sec():
             basarisiz += 1
 
             kullanici = alanlar[2]
+
             ip = alanlar[3]
+            
             kullanici_hatalari[kullanici] = kullanici_hatalari.get(kullanici, 0) + 1
+            
             ip_hatalari[ip] = ip_hatalari.get(ip, 0) + 1
         else:
             hatali += 1
+        
         ortalama=((basarisiz+hatali)/len(kayitlar))*100
         
         onizleme.config(text=(
@@ -68,23 +76,35 @@ def dosya_sec():
 
         if sayi >= 3:                                 
             metin += " [ŞÜPHELİ]"  
-        supheli_ip.append(f"{ip}:{sayi} kez başarısız giriş") 
+
+        supheli_ip.append(f"{ip}:{sayi} kez başarısız giriş yaptı") 
+    
     sonuc_etiketi.config(text=f"{metin}\n")
 
-    with open("rapor.txt", "w", encoding="utf-8") as rapor:
-        rapor.write("GÜVENLİK LOG ANALİZ RAPORU\n\n")
-        rapor.write(f"Toplam kayıt: {len(kayitlar)}\n")
-        rapor.write(f"Başarılı giriş: {basarili}\n")
-        rapor.write(f"Başarısız giriş: {basarisiz}\n")
-        rapor.write(f"Hatalı kayıt: {hatali}\n")
-        rapor.write(f"Başarısız ve hatalı kayıt oranı: %{round(ortalama,2)}\n\n")
-
-        rapor.write("Şüpheli IP adresleri:\n")
-        if supheli_ip:
-            for kayit in supheli_ip:
-                rapor.write(f"- {kayit}\n")
-        else:
-            rapor.write("Şüpheli IP bulunmadı.\n")
+    def rapor_yaz():
+        with open("rapor.txt", "w", encoding="utf-8") as rapor:
+                rapor.write("GÜVENLİK LOG ANALİZ RAPORU\n\n")
+                rapor.write(f"Toplam kayıt: {len(kayitlar)}\n")
+                rapor.write(f"Başarılı giriş: {basarili}\n")
+                rapor.write(f"Başarısız giriş: {basarisiz}\n")
+                rapor.write(f"Hatalı kayıt: {hatali}\n")
+                rapor.write(f"Başarısız ve hatalı kayıt oranı: %{round(ortalama,2)}\n\n")
+        
+                rapor.write("Hangi Hesaba Kaç Kere Başarısız Giriş Yapıldı:\n")
+                for kullanici , sayi in kullanici_hatalari.items():
+                    rapor.write(f"\nKullanıcı {kullanici}: {sayi} başarısız giriş\n")
+        
+                rapor.write("\nŞüpheli IP adresleri:\n")
+                if supheli_ip:
+                    for kayit in supheli_ip:
+                        rapor.write(f"- {kayit}\n")
+                else:
+                    rapor.write("Şüpheli IP bulunmadı.\n")
+        if not kayitlar:
+            onizleme.config(text="Dosyada Kayıt Yok...")
+            sonuc_etiketi.config(text="")
+            rapor_butonu.config(state="disabled")
+    rapor_butonu.config(state="normal",command=rapor_yaz)
 
 
     
@@ -106,6 +126,9 @@ dosya_butonu = tk.Button(pencere, text="Dosya seç",command=dosya_sec)
 #Açılan pencerinin içinde dosya butonu adında bir button oluşturuyor üstünde de Dosya Seç Yazıyor
 dosya_butonu.pack(pady=10)
 #buttonu pencereye oturtuyor yerleştiriyor
+
+rapor_butonu = tk.Button(pencere, text="Rapor Yazdır", state="disabled")
+rapor_butonu.pack(pady=5)
 
 
 pencere.config(padx=16, pady=12)

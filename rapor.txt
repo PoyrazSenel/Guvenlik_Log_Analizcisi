@@ -1,0 +1,26 @@
+GÜVENLİK LOG ANALİZ RAPORU
+
+Toplam kayıt: 30
+Başarılı giriş: 13
+Başarısız giriş: 13
+Hatalı kayıt: 4
+Başarısız ve hatalı kayıt oranı: %56.67
+
+Hangi Hesaba Kaç Kere Başarısız Giriş Yapıldı:
+
+Kullanıcı Mert: 2 başarısız giriş
+
+Kullanıcı ege: 4 başarısız giriş
+
+Kullanıcı ece: 3 başarısız giriş
+
+Kullanıcı selin: 1 başarısız giriş
+
+Kullanıcı can: 3 başarısız giriş
+
+Şüpheli IP adresleri:
+- 192.0.2.10:3 kez başarısız giriş yaptı
+- 192.0.2.30:4 kez başarısız giriş yaptı
+- 192.0.2.20:2 kez başarısız giriş yaptı
+- 203.0.113.15:1 kez başarısız giriş yaptı
+- 203.0.113.50:3 kez başarısız giriş yaptı
