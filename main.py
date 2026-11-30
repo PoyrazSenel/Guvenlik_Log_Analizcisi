@@ -2,6 +2,8 @@ import tkinter as tk
 #Arayüz Tasarımı Yapmamızı Sağlıyor tkinter
 from tkinter import filedialog
 #Arayüzdeki buttona bastığımız da dosya seçme arayüzünü açıp yolu almamızı sağlayan modül
+from pathlib import Path
+#Logo Eklemek İçin Path Modülü
 
 #Kontrol de saydığımız alanlar
 LOG_SUTUNLARI = ["tarih", "saat", "kullanıcı", "IP", "sonuç"]
@@ -52,7 +54,7 @@ def dosya_sec():
         f"Toplam kayıt: {len(kayitlar)}\n"
         f"Başarılı: {basarili} | Başarısız: {basarisiz} | Hatalı: {hatali}| Başarısız Giriş Oranı:{round(ortalama,2)}"
         ))
-    metin="Kullanıcıların Bazlı Başarısız Girişler\n"
+    metin="Kullanıcı Bazlı Başarısız Girişler\n"
 
     for kullanici, sayi in kullanici_hatalari.items():
         metin += f"\nKullanıcı {kullanici}: {sayi} başarısız giriş"
@@ -61,24 +63,31 @@ def dosya_sec():
     
     for ip, sayi in ip_hatalari.items():
         metin += f"\nIP {ip}: {sayi} başarısız giriş"
+
+        if sayi >= 3:                                 
+            metin += " [ŞÜPHELİ]"   
     sonuc_etiketi.config(text=f"{metin}\n")
     
 
 
 pencere = tk.Tk()
 #pencere adında bir pencere açıyor
+logo_yolu = Path(__file__).with_name("logo.ico")
+pencere.iconbitmap(str(logo_yolu))
 pencere.title("Güvenlik Log Analizcisi")
 #açılan pencerinin adını Güvenlik Log Analizcisi yapıyor
 
 onizleme = tk.Label(pencere, text="Henüz dosya seçilmedi.")
 onizleme.pack()
-sonuc_etiketi = tk.Label(pencere, text="", justify="left")
-sonuc_etiketi.pack()
+sonuc_etiketi = tk.Label(pencere, text="", justify="center" , anchor="center")
+sonuc_etiketi.pack(padx=16,pady=8,fill="x")
 
 dosya_butonu = tk.Button(pencere, text="Dosya seç",command=dosya_sec)
 #Açılan pencerinin içinde dosya butonu adında bir button oluşturuyor üstünde de Dosya Seç Yazıyor
-dosya_butonu.pack()
+dosya_butonu.pack(pady=10)
 #buttonu pencereye oturtuyor yerleştiriyor
 
 
+pencere.config(padx=16, pady=12)
+pencere.tk.call("tk::PlaceWindow", ".")
 pencere.mainloop()
