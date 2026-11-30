@@ -60,13 +60,33 @@ def dosya_sec():
         metin += f"\nKullanıcı {kullanici}: {sayi} başarısız giriş"
 
     metin+="\n\nIP Bazlı Başarısız Girişler\n"
+
+    supheli_ip=[]
     
     for ip, sayi in ip_hatalari.items():
         metin += f"\nIP {ip}: {sayi} başarısız giriş"
 
         if sayi >= 3:                                 
-            metin += " [ŞÜPHELİ]"   
+            metin += " [ŞÜPHELİ]"  
+        supheli_ip.append(f"{ip}:{sayi} kez başarısız giriş") 
     sonuc_etiketi.config(text=f"{metin}\n")
+
+    with open("rapor.txt", "w", encoding="utf-8") as rapor:
+        rapor.write("GÜVENLİK LOG ANALİZ RAPORU\n\n")
+        rapor.write(f"Toplam kayıt: {len(kayitlar)}\n")
+        rapor.write(f"Başarılı giriş: {basarili}\n")
+        rapor.write(f"Başarısız giriş: {basarisiz}\n")
+        rapor.write(f"Hatalı kayıt: {hatali}\n")
+        rapor.write(f"Başarısız ve hatalı kayıt oranı: %{round(ortalama,2)}\n\n")
+
+        rapor.write("Şüpheli IP adresleri:\n")
+        if supheli_ip:
+            for kayit in supheli_ip:
+                rapor.write(f"- {kayit}\n")
+        else:
+            rapor.write("Şüpheli IP bulunmadı.\n")
+
+
     
 
 
