@@ -1,0 +1,22 @@
+GÜVENLİK LOG ANALİZCİSİ - SÖZDE KOD
+
+1.BAŞLA. Pencereyi, etiketleri ve butonları oluşturdum.
+
+2.dosya_sec(): Kullanıcıya .txt dosyası seçtirdim.
+Dosya seçimi iptal edilirse ana pencereye dönülür.
+
+3.kayitlari_oku(): Seçildiyse while döngüsüyle boş olmayan satırları listeye ekledim.
+Liste boşsa uyarı gösterdim, eski sonucu temizledim, Rapor butonunu devre dışı bırakıp ana pencereye döndüm.
+
+4.Sayaçları sıfırladım, boş sözlükleri ve listeleri oluşturdum.
+
+5. for (işlenecek her kayıt için): Satırı böldüm.
+   - EĞER 5 parça değilse veya sonuç geçersizse: hatalı sayacını 1 artırdım.
+   - DEĞİLSE BAŞARISIZ ise: başarısız sayısını, kullanıcının toplamını, IP toplamını ve o kullanıcının ardışık sayacını 1 artırdım.
+   - DEĞİLSE BAŞARILI ise: başarılı sayısını 1 artırdım; ardışık sayaç en az 3 ise "OLASI ELE GEÇİRME" ekledim. Her başarılı girişte o kullanıcının ardışık sayacını sıfırladım.
+
+6.Oran = (başarısız giriş sayısı / toplam kayıt) × 100 hesapladım. En az 3 başarısız girişi olan IP'yi "ŞÜPHELİ" olarak işaretledim.
+
+7.Sonuçları ekranda gösterdim ve Rapor Yazdır butonunu aktif ettim.
+
+8.rapor_yaz(): Kullanıcı "Rapor Yazdır" düğmesine basınca rapor.txt dosyasına yazdım. Program pencere kapatılınca BİTİR.
