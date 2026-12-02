@@ -15,12 +15,22 @@ def dosya_sec():
         return
     
     def kayitlari_oku(dosya_yolu):
+        
         kayitlar = []
+        
         with open(dosya_yolu, "r", encoding="utf-8") as dosya:
-            for satir in dosya:
-                satir = satir.strip()
-                if satir:
-                    kayitlar.append(satir)
+
+            satir=dosya.readline()
+            while satir:
+                temizSatir=satir.strip()
+                if temizSatir:
+                    kayitlar.append(temizSatir)
+                satir=dosya.readline()
+
+        if not kayitlar:
+            onizleme.config(text="Dosyada Kayıt Yok...")
+            sonuc_etiketi.config(text=" ")
+            rapor_butonu.config(state="disabled")
         return kayitlar
 
 
@@ -35,33 +45,47 @@ def dosya_sec():
     hatali = 0
     kullanici_hatalari = {}
     ip_hatalari = {}
+    ardisik = {}
+    olasi_girisler = []
 
     for kayit in kayitlar:
         alanlar=kayit.split()
+
         if len(alanlar) != len(LOG_SUTUNLARI):
             hatali += 1
+
         elif alanlar[-1] == "BAŞARILI":
             basarili += 1
+            
+            kullanici = alanlar[2]
+
+            if ardisik.get(kullanici, 0) >= 3:
+                olasi_girisler.append(f"{alanlar[0]} {alanlar[1]} - {kullanici}[OLASI ELE GEÇİRME]")
+            ardisik[kullanici] = 0
+
         elif alanlar[-1] == "BAŞARISIZ":
             basarisiz += 1
 
             kullanici = alanlar[2]
 
-            ip = alanlar[3]
-            
+            ardisik[kullanici] = ardisik.get(kullanici, 0) + 1
+
             kullanici_hatalari[kullanici] = kullanici_hatalari.get(kullanici, 0) + 1
-            
+
+            ip = alanlar[3]
+
             ip_hatalari[ip] = ip_hatalari.get(ip, 0) + 1
+                        
         else:
             hatali += 1
         
-        ortalama=((basarisiz+hatali)/len(kayitlar))*100
+    ortalama=((basarisiz)/len(kayitlar))*100
         
-        onizleme.config(text=(
+    onizleme.config(text=(
         f"İlk kayıt: {kayitlar[0]}\n"
         f"Toplam kayıt: {len(kayitlar)}\n"
         f"Başarılı: {basarili} | Başarısız: {basarisiz} | Hatalı: {hatali}| Başarısız Giriş Oranı:{round(ortalama,2)}"
-        ))
+    ))
     metin="Kullanıcı Bazlı Başarısız Girişler\n"
 
     for kullanici, sayi in kullanici_hatalari.items():
@@ -76,9 +100,12 @@ def dosya_sec():
 
         if sayi >= 3:                                 
             metin += " [ŞÜPHELİ]"  
+            supheli_ip.append(f"{ip}:{sayi} kez başarısız giriş yaptı") 
 
-        supheli_ip.append(f"{ip}:{sayi} kez başarısız giriş yaptı") 
-    
+    metin += "\n\nOlası ele geçirme olarak işaretlenen girişler:"
+    for giris in olasi_girisler:
+        metin += f"\n{giris}"
+
     sonuc_etiketi.config(text=f"{metin}\n")
 
     def rapor_yaz():
@@ -88,11 +115,11 @@ def dosya_sec():
                 rapor.write(f"Başarılı giriş: {basarili}\n")
                 rapor.write(f"Başarısız giriş: {basarisiz}\n")
                 rapor.write(f"Hatalı kayıt: {hatali}\n")
-                rapor.write(f"Başarısız ve hatalı kayıt oranı: %{round(ortalama,2)}\n\n")
+                rapor.write(f"Başarısız giriş oranı: %{round(ortalama,2)}\n\n")
         
                 rapor.write("Hangi Hesaba Kaç Kere Başarısız Giriş Yapıldı:\n")
                 for kullanici , sayi in kullanici_hatalari.items():
-                    rapor.write(f"\nKullanıcı {kullanici}: {sayi} başarısız giriş\n")
+                    rapor.write(f"-Kullanıcı {kullanici}: {sayi} başarısız giriş\n")
         
                 rapor.write("\nŞüpheli IP adresleri:\n")
                 if supheli_ip:
@@ -100,10 +127,10 @@ def dosya_sec():
                         rapor.write(f"- {kayit}\n")
                 else:
                     rapor.write("Şüpheli IP bulunmadı.\n")
-        if not kayitlar:
-            onizleme.config(text="Dosyada Kayıt Yok...")
-            sonuc_etiketi.config(text="")
-            rapor_butonu.config(state="disabled")
+
+                rapor.write("\n\nOlası ele geçirme olarak işaretlenen girişler:")
+                for giris in olasi_girisler:
+                        rapor.write(f"\n{giris}")
     rapor_butonu.config(state="normal",command=rapor_yaz)
 
 
